@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>題庫示範：理化快問快答</title>
+<style>
+body{margin:0;font-family:"DotGothic16","Noto Sans TC",sans-serif;background:#1b1530;color:#fff;min-height:100vh;display:flex;justify-content:center}
+.w{width:min(760px,96vw);padding:16px}h1{color:#ffb03a;text-shadow:3px 3px 0 #000;margin:8px 0}
+.box{background:linear-gradient(#3a52c8,#1c2580);border:4px solid #f8eed4;border-radius:8px;box-shadow:0 0 0 4px #1b1530;padding:12px;margin:10px 0}
+label{display:inline-block;margin:3px 10px 3px 0}button{font:inherit;font-size:17px;padding:8px 16px;border:3px solid #1b1530;border-radius:8px;background:#ffb03a;color:#1b1530;cursor:pointer;margin:4px 4px 0 0}
+.q{background:#f8eed4;color:#1b1530;border-radius:6px;padding:10px;font-size:19px}.q img{max-width:100%;vertical-align:middle}
+.opt{display:block;width:100%;text-align:left;background:#6aa8ff;color:#fff;text-shadow:1px 1px 0 #000}.opt img{vertical-align:middle;max-height:90px}
+.ok{background:#3ddc5a!important}.ng{background:#ff4a3a!important}.ex{background:#fff3b0;color:#1b1530;border-radius:6px;padding:8px;margin-top:8px}
+small{opacity:.8}
+</style></head><body><div class="w">
+<h1>理化快問快答（題庫示範）</h1>
+<div class="box" id="setup"><div id="chs"></div>
+ <div style="margin-top:8px">難度：<label><input type="checkbox" value="easy" checked>易</label><label><input type="checkbox" value="mid" checked>中</label><label><input type="checkbox" value="hard">難</label>
+ <label><input type="checkbox" id="noimg">只出不含圖片的題目</label></div>
+ <div style="margin-top:6px">題數：<select id="cnt"><option>5</option><option selected>10</option><option>20</option></select> <button id="go">開始</button></div></div>
+<div class="box" id="play" hidden><div id="info"></div><div class="q" id="q"></div><div id="opts"></div><div id="ex"></div><button id="nx" hidden>下一題 ▶</button></div>
+</div>
+<script src="question_bank.js"></script>
+<script>
+const $=s=>document.querySelector(s);let list=[],i=0,score=0;
+$('#chs').innerHTML=QB.chapters().map(c=>`<div><b>${c.term||''} ${c.title}</b><br>`+QB.sections(c.id).map(s=>`<label><input type="checkbox" class="sec" value="${s.id}" checked>${s.id} ${s.title} <small>(易${s.counts.easy}/中${s.counts.mid}/難${s.counts.hard})</small></label>`).join('')+'</div>').join('');
+$('#go').onclick=()=>{const sections=[...document.querySelectorAll('.sec:checked')].map(x=>x.value),levels=[...document.querySelectorAll('#setup input[value=easy],#setup input[value=mid],#setup input[value=hard]')].filter(x=>x.checked).map(x=>x.value);
+ list=QB.get({sections,levels,count:+$('#cnt').value,noImages:$('#noimg').checked});if(!list.length)return alert('沒有符合條件的題目');i=0;score=0;$('#setup').hidden=true;$('#play').hidden=false;show()};
+function show(){const q=list[i];$('#info').textContent=`第 ${i+1}/${list.length} 題　[${q.section}・${{easy:'易',mid:'中',hard:'難'}[q.level]}]　得分 ${score}`;$('#q').innerHTML=q.question;$('#ex').innerHTML='';$('#nx').hidden=true;
+ $('#opts').innerHTML=q.options.map((o,k)=>`<button class="opt" data-k="${k}">${'ＡＢＣＤ'[k]}　${o}</button>`).join('');
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!$('#nx').hidden)return;const k=+b.dataset.k,ok=QB.check(q,k);if(ok)score++;b.classList.add(ok?'ok':'ng');document.querySelector(`.opt[data-k="${q.answer}"]`).classList.add('ok');
+  $('#ex').innerHTML=`<div class="ex">${ok?'⭕ 答對了！':'❌ 答錯了'}　${q.explanation?'💡 '+q.explanation:''}</div>`;$('#nx').hidden=false;$('#nx').textContent=i+1<list.length?'下一題 ▶':'看結果'})}
+$('#nx').onclick=()=>{if(++i<list.length)return show();$('#info').textContent='';$('#q').innerHTML=`<h2>完成！答對 ${score} / ${list.length} 題</h2>`;$('#opts').innerHTML='';$('#ex').innerHTML='';$('#nx').textContent='再玩一次';$('#nx').onclick=()=>location.reload()};
+</script></body></html>
