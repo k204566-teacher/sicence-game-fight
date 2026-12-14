@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Science Fight 1 v4.7</title>
+<title>Science Fight 1 v4.8</title>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
 <script src="science_qbank/question_bank.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -365,13 +365,19 @@ input[type=text],input[type=password],input[type=tel],select{background:var(--cr
 /* v4.7 學期分組 */
 .termg{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:900px;margin:0 auto 14px}
 .trh{display:block;width:100%;box-sizing:border-box;padding:8px 12px;font-size:23px;color:#1b1530;background:linear-gradient(#ffe27a 0 50%,#f5b83a 50%);border:4px solid #1b1530;box-shadow:4px 4px 0 #000;font-weight:bold}
+.tkids{display:none;width:100%}.tnode.open>.tkids{display:flex;flex-direction:column;gap:10px;align-items:center}.box.tnode.open>.tkids{display:block}
+.trow{display:flex;align-items:center;gap:6px}.trow label{flex:1;cursor:pointer}.trow em{font-style:normal;font-size:.75em;opacity:.85}.trh small{font-size:.6em;margin-left:4px}
+.tog{width:34px;height:34px;flex:none;font:inherit;font-size:16px;line-height:1;cursor:pointer;background:#1b1530;color:#ffd84a;border:3px solid #fff;box-shadow:2px 2px 0 #000;padding:0}
+.trh .tog{background:#1b1530;border-color:#1b1530;color:#ffe27a}.box.tnode:not(.open) .chh{border-bottom:none}.box.tnode{padding:6px 12px}
+.tkids .sec{padding-left:44px}
+.sulkb{position:absolute;z-index:8;white-space:nowrap;background:#fff;color:#1b1530;border:3px solid #1b1530;box-shadow:3px 3px 0 #000;padding:4px 10px;font-size:16px;font-weight:bold;pointer-events:none}
 .qmterm{margin:14px 0 2px;padding:4px 10px;color:#1b1530;background:#ffd84a;border:3px solid #1b1530;font-size:17px}
 </style></head><body>
 <div id="toast"></div><div id="qm"></div><div id="cf"><div class="qcard" style="max-width:420px;text-align:center"><div id="cft" style="font-size:22px;padding:10px"></div><div class="row"><button class="btn r" id="cfy">確定</button><button class="btn" id="cfn">取消</button></div></div></div><button class="btn" id="snd">🔊</button>
 
 <div id="s-cover" class="scr on">
  <canvas id="cvbg" width="160" height="90"></canvas><div class="rays"></div><div id="cvfl"></div>
- <div class="ttl"><h1>SCIENCE FIGHT <b>1</b></h1><div class="ver">VERSION 4.7</div></div>
+ <div class="ttl"><h1>SCIENCE FIGHT <b>1</b></h1><div class="ver">VERSION 4.8</div></div>
  <div id="cvrow"></div>
  <button class="btn r start" id="bStart">▶ PRESS START</button>
 </div>
@@ -396,7 +402,7 @@ input[type=text],input[type=password],input[type=tel],select{background:var(--cr
 
 <div id="s-chap" class="scr">
  <h1>選擇題目範圍</h1>
- <div class="row"><button class="btn y" id="bAll">全選／取消</button></div>
+ <div class="row"><button class="btn y" id="bAll">全選／取消</button><button class="btn" id="bExp">全部展開／收合</button></div>
  <div id="chl" style="width:100%;max-width:900px;display:flex;flex-direction:column;gap:10px"></div>
  <div class="row"><button class="btn r" onclick="if(mode==='gmarena'){mode='gm';show('s-gm')}else show('s-menu')">返回</button><button class="btn g" id="bChapOk">下一步：選角色 ▶</button></div>
 </div>
@@ -466,7 +472,8 @@ const CHARS=[
 {name:'麥克風獨家姐',st:{hp:285,at:1.0,dm:1.0,tag:'控場型'},prop:'🎤',c:{s:'#f0c8a8',h:'#141420',b:'#1d2442',a:'#1d2442',p:'#1d2442',sh:'#111',ex:[[5,1,10,4,'#141420'],[4,3,2,7,'#141420'],[14,3,2,7,'#141420'],[6,4,8,1,'#141420'],[8,12,4,3,'#fff'],[9,15,2,2,'#4a6ab0']]},atk:'麥克風塞嘴',nfx:{fk:'ram',fx:'🎤'},sk:{n:'獨家爆料閃光',v:26,fk:'rain',fx:'📸',cnt:6,stun:1},df:{n:'逐字稿反殺',k:'reflect',fx:'📰',sh:'front',d:'新聞稿看板擋下下次攻擊並反彈12'}},
 {name:'山洞哥不靈',st:{hp:365,at:0.8,dm:0.95,tag:'耐打型'},prop:'🪵',c:{s:'#8fb860',h:'#8fb860',b:'#e8e8e8',a:'#8fb860',p:'#b08850',sh:'#4a3020',ex:[[8,0,3,2,'#b8a8c8'],[9,1,1,1,'#b8a8c8'],[3,6,3,2,'#8fb860'],[14,6,3,2,'#8fb860'],[2,5,1,1,'#8fb860'],[17,5,1,1,'#8fb860'],[7,6,2,2,'#fff'],[11,6,2,2,'#fff'],[8,7,1,1,'#111'],[12,7,1,1,'#111'],[9,8,3,2,'#a89880'],[10,10,1,1,'#a33'],[5,12,2,7,'#f0e4c0'],[13,12,2,7,'#f0e4c0'],[4,11,12,1,'#5a4030'],[5,17,10,1,'#6a4a2a'],[3,15,2,1,'#c08a40'],[0,10,2,13,'#8a5a30'],[0,12,1,1,'#5a3a20'],[2,15,1,1,'#5a3a20'],[0,9,3,2,'#a06a38']]},atk:'大木棒猛擊',nfx:{fk:'charge',fx:'🪵'},sk:{n:'哥布林一起強大',v:34,fk:'horde',cnt:8},df:{n:'回山洞',k:'heal',v:40,fk:'cave',fx:'⛰️',d:'躲進山洞5秒後出來，回復40血'}},
 {name:'間諜抖尼亞',st:{hp:235,at:1.15,dm:1.0,tag:'輸出型'},prop:'🔫',c:{s:'#f8e0c8',h:'#f08a8a',b:'#1d1d28',a:'#1d1d28',p:'#f8e0c8',sh:'#111',ex:[[6,4,8,1,'#f08a8a'],[5,4,1,5,'#f08a8a'],[14,4,1,5,'#f08a8a'],[3,2,2,4,'#111'],[15,2,2,4,'#111'],[1,3,2,14,'#111'],[17,3,2,14,'#111'],[1,17,2,2,'#f08a8a'],[17,17,2,2,'#f08a8a'],[4,0,2,3,'#58a8d8'],[14,0,2,3,'#58a8d8'],[6,5,3,1,'#6a3a2a'],[11,5,3,1,'#6a3a2a'],[7,6,2,2,'#3fae6a'],[11,6,2,2,'#3fae6a'],[8,7,1,1,'#111'],[12,7,1,1,'#111'],[8,12,4,1,'#fff'],[9,13,2,1,'#e8b923'],[9,15,2,1,'#e8b923'],[5,19,10,2,'#1d1d28'],[0,19,4,2,'#666'],[0,21,2,2,'#444'],[16,19,4,2,'#666'],[18,21,2,2,'#444']]},atk:'雙槍連射',nfx:{fk:'shoot',fx:'•'},sk:{n:'00漆',v:32,fk:'paint',fx:'🪣'},df:{n:'哇酷哇酷撐傘',k:'umb',fk:'umb',fx:'☂️',sh:'umb',d:'前方撐起雨傘，下次受到的傷害降低60%'}},
-{name:'單車鯊鯊',st:{hp:230,at:1.2,dm:1.0,tag:'衝刺型'},prop:'🚲',c:{s:'#e0609e',h:'#9a5ad0',b:'#9a5ad0',a:'#e0609e',p:'#5a5a66',sh:'#222',px:["....................","....................",".......R............","......RP............",".....PPPPPPP........","....PPLLLLPPPPP.....","...KPLLLLLLPPPPPP...","...KPPLLLPPPMPPWEP..","...KKPPPPPPPMPPPPPP.","...KKKPPPPPPMPPPZWZW","...KKKKPPPPPPPPPPZZ.","....KKKKKPPPPPPP....","....KKKKKKKRGGG.....",".....KKKKKKKRGG.....","......KKKKKK.GG.....","..TTTTTKKKKKGTGTTT..",".TT..RRKKKKGTT.G.TT.","TTs.RRRTKKRTTs.G.sTT","T..RRs..GRRT..sGs..T","T...GGGGGG.T...G...T","T..s.s..T..T..s.s..T","TTs...sTT..TTs...sTT",".TT...TT....TT...TT.","..TTTTT......TTTTT.."],pal:{"P":"#9a5ad0","L":"#c09ae8","K":"#e0609e","R":"#b02a6a","W":"#ffffff","E":"#111111","M":"#6a2a9a","Z":"#3a1050","T":"#2a2a2a","s":"#9a9a9a","G":"#5a5a66","S":"#222222"}},atk:'鯊齒連咬',nfx:{fk:'throw',fx:'🦷',cnt:3},sk:{n:'鐵馬衝浪撞擊',v:34,fk:'charge',fx:'🚲'},df:{n:'泡泡防護罩',k:'guard',fx:'🫧',cnt:6,hv:12,d:'泡泡環繞，下次受傷減7成並回12'},ul:{n:'粉紫鯊颶風・浪花暴走',k:'wave',v:40,drg:2,d:'騎單車掀起巨浪橫掃全場，造成40基礎傷害並沖走對手2格怒氣'}}
+{name:'單車鯊鯊',st:{hp:230,at:1.2,dm:1.0,tag:'衝刺型'},prop:'🚲',c:{s:'#e0609e',h:'#9a5ad0',b:'#9a5ad0',a:'#e0609e',p:'#5a5a66',sh:'#222',px:["....................","....................",".......R............","......RP............",".....PPPPPPP........","....PPLLLLPPPPP.....","...KPLLLLLLPPPPPP...","...KPPLLLPPPMPPWEP..","...KKPPPPPPPMPPPPPP.","...KKKPPPPPPMPPPZWZW","...KKKKPPPPPPPPPPZZ.","....KKKKKPPPPPPP....","....KKKKKKKRGGG.....",".....KKKKKKKRGG.....","......KKKKKK.GG.....","..TTTTTKKKKKGTGTTT..",".TT..RRKKKKGTT.G.TT.","TTs.RRRTKKRTTs.G.sTT","T..RRs..GRRT..sGs..T","T...GGGGGG.T...G...T","T..s.s..T..T..s.s..T","TTs...sTT..TTs...sTT",".TT...TT....TT...TT.","..TTTTT......TTTTT.."],pal:{"P":"#9a5ad0","L":"#c09ae8","K":"#e0609e","R":"#b02a6a","W":"#ffffff","E":"#111111","M":"#6a2a9a","Z":"#3a1050","T":"#2a2a2a","s":"#9a9a9a","G":"#5a5a66","S":"#222222"}},atk:'鯊齒連咬',nfx:{fk:'throw',fx:'🦷',cnt:3},sk:{n:'鐵馬衝浪撞擊',v:34,fk:'charge',fx:'🚲'},df:{n:'泡泡防護罩',k:'guard',fx:'🫧',cnt:6,hv:12,d:'泡泡環繞，下次受傷減7成並回12'},ul:{n:'粉紫鯊颶風・浪花暴走',k:'wave',v:40,drg:2,d:'騎單車掀起巨浪橫掃全場，造成40基礎傷害並沖走對手2格怒氣'}},
+{name:'霹靂阿北',st:{hp:300,at:1.2,dm:1.0,tag:'熱血型'},prop:'🥚',c:{s:'#eab58e',h:'#2b2522',b:'#f4f4f4',a:'#eab58e',p:'#2f6fd0',sh:'#3a2a22',px:["............Yy......","......HHHH.YkY......",".....HHHHHHHYy......","....HHHHHHHHHH......","....SHSHSHSHSS......","....GGGGGGGGGGG.....","....GggGSSGggGS.....","....SBBSSsSSBBS.TT..","....SSSMMMMMSSS.TTT.",".....SSSSLLSSS..TTT.","......SSSSSSS....O..","...SSSSWWWWWSSSS.O..","..SSSSSWWWWWWSSSSO..","..SSSSWRRWRRWWSSSO..","..SSSWWRRRRRWWWSSSS.","..sSSWWWRRRWWWWSSSS.","..SSSWWWWRWWWWWwSS..",".SSSWWWWWWWWWWWWw...",".SS.WWWWWWWWWWWWw...","....PPPPPPPPPPPPP...","....PPPPPPpPPPPPP...",".....PPPPp.pPPPP....",".....SSSS...SSSS....","....KKKKK..KKKKK...."],pal:{"H":"#2b2522","S":"#eab58e","s":"#c98d68","G":"#1b1b1b","g":"#bfe6ff","B":"#ff8aa0","M":"#3a2618","L":"#e0506a","Y":"#ffd23a","y":"#d98a00","W":"#f4f4f4","w":"#c9d2de","R":"#e8283c","P":"#2f6fd0","p":"#1f4a94","K":"#3a2a22","T":"#d5dae3","t":"#7d8592","O":"#9a5a24","k":"#1b1530"},poses:{love:["............Yy......","......HHHH.YkY......",".....HHHHHHHYy......","....HHHHHHHHHH......","....SHSHSHSHSS......","....GGGGGGGGGGG.....","....GkkGSSGkkGS.....","....SBBSSsSSBBS.....","....SSSMMMMMSSS.....",".....SSSSSLLLS......","......SSSSLLS.......","...SSSWWWWWWWSSS....","..SSSWWSSWSSWWWSS...","..SSWWSRRSRRSWWSS...","..SSSSSRRRRRSSSSS...","..SS.WWSRRRSWWW.SS..","..S..WWWSRSWWWW..S..","....WWWWWSWWWWWw....","....WWWWWWWWWWWw....","....PPPPPPPPPPPP....","....PPPPPPpPPPPP....",".....PPPPp.pPPPP....",".....SSSS...SSSS....","....KKKKK..KKKKK...."],sulk:["..yY................","..YkY.HHHH..........","..yYHHHHHHH.........","...HHHHHHHHHH.......","...SSHSHSHSHS.......","..GGGGGGGGGGG.......","..SGkkGSSGkkG.......","..SBBSSSsSBBS.......","..SSSMMMMMSSS.......","...SLLSSSSSS........","....SSSSSSS.........","...SSSSWWWWWSSSS....","..SSSSWWWWWWWSSSS...","..SSSWRRWRRWWWSSS...","..SSSSSSSSSSSSSSS...","..sSSSSSSSSSSSSSs...","..SSSWWWWRWWWWwSS...","...SWWWWWWWWWWWw....","....WWWWWWWWWWWw....","....PPPPPPPPPPPP....","....PPPPPPpPPPPP....",".....PPPPp.pPPPP....",".....SSSS...SSSS....","....KKKKK..KKKKK...."]}},atk:'丟雞蛋',nfx:{fk:'egg',fx:'🥚',cnt:5},sk:{n:'阿北的愛',v:30,fk:'love',fx:'💗',db:{dm:1.25,sec:20}},df:{n:'人家不跟你好了',k:'heal',v:16,fk:'sulk',fx:'💢',bf:{at:1.35,dm:.7,sec:20},d:'抱胸扭頭回復16血，20秒內攻擊×1.35、承傷降為70%'},ul:{n:'霹靂鍋鏟・荷包蛋大翻炒',k:'multi',hits:3,v:18,fx:'🍳',d:'鍋鏟一揮，荷包蛋從天而降，3連擊×18基礎傷害'}}
 ];
 /* ===== 大招（集滿怒氣後答「難」題發動）。新角色可直接在 CHARS 那筆加 ul:{...}，沒寫就用 DEF_ULT =====
  k: drain吸血 immune無敵反彈 multi多段 burn燃燒 haste極速 giant巨大化 combo連擊 stun暈眩 guards護衛 mind讀心 */
@@ -577,12 +584,20 @@ $('#bJoin').onclick=()=>{if(typeof Peer==='undefined')return toast('雙人模式
 
 /* ===== 章節 ===== */
 function goChap(){if(!window.QUESTION_BANK)return toast('找不到題庫');$('#bChapOk').textContent=mode==='gmarena'?'✅ 確定單元，開放學生登入 ▶':'下一步：選角色 ▶';const c=$('#chl');c.innerHTML='';
- /* v4.7 依學期（二上／二下）分組 */
- const TO=['二上','二下','三上','三下'],tm=ch=>ch.term||(/^下/.test(String(ch.id))?'二下':'二上'),terms=[...new Set(QUESTION_BANK.chapters.map(tm))].sort((a,b)=>(TO.indexOf(a)+1||99)-(TO.indexOf(b)+1||99));
- terms.forEach(t=>{const g=document.createElement('div');g.className='termg';g.innerHTML=`<label class=trh><input type=checkbox class=tc> 📘 ${t}</label>`;c.appendChild(g);
- QUESTION_BANK.chapters.filter(ch=>tm(ch)===t).forEach(ch=>{const d=document.createElement('div');d.className='box';d.innerHTML=`<label class=chh><input type=checkbox class=cc> ${ch.title}</label>`+QUESTION_BANK.sections.filter(s=>String(s.chapter)===String(ch.id)).map(s=>`<label class=sec><input type=checkbox value="${s.id}"> ${String(s.id).replace(/^\D+/,'')} ${s.title} <small>(易${s.easy.length}／中${s.mid.length}／難${(s.hard||[]).length})</small>${window.QBM&&QBM.unpubSec&&QBM.unpubSec(s.id)?`<b style="color:#ffd84a;font-size:12px"> 🆕${QBM.unpubSec(s.id)}題未發布</b>`:''}</label>`).join('');g.appendChild(d)})});
- c.onchange=e=>{const t=e.target;if(t.classList.contains('cc'))t.closest('.box').querySelectorAll('.sec input').forEach(i=>i.checked=t.checked);if(t.classList.contains('tc'))t.closest('.termg').querySelectorAll('input').forEach(i=>i.checked=t.checked)};show('s-chap')}
-$('#bAll').onclick=()=>{const a=[...document.querySelectorAll('#chl input')],on=a.some(i=>!i.checked);a.forEach(i=>i.checked=on)};
+ /* v4.8 樹狀選單：冊 → 章 → 小節，可收合（▶／▼） */
+ const TO=['二上','二下','三上','三下'],BK={'二上':'第三冊','二下':'第四冊','三上':'第五冊','三下':'第六冊'},tm=ch=>ch.term||(/^下/.test(String(ch.id))?'二下':'二上'),terms=[...new Set(QUESTION_BANK.chapters.map(tm))].sort((a,b)=>(TO.indexOf(a)+1||99)-(TO.indexOf(b)+1||99)),
+  ns=s=>(s.easy||[]).length+(s.mid||[]).length+(s.hard||[]).length,secs=ch=>QUESTION_BANK.sections.filter(s=>String(s.chapter)===String(ch.id));
+ terms.forEach(t=>{const chs=QUESTION_BANK.chapters.filter(ch=>tm(ch)===t),g=document.createElement('div');g.className='termg tnode open';
+  g.innerHTML=`<div class="trh trow"><button class=tog>▼</button><label><input type=checkbox class=tc> 📘 ${BK[t]||t}<small>（${t}）</small> <em>(${chs.reduce((n,ch)=>n+secs(ch).reduce((m,s)=>m+ns(s),0),0)})</em></label></div><div class=tkids></div>`;c.appendChild(g);
+  chs.forEach(ch=>{const d=document.createElement('div');d.className='box tnode';const ss=secs(ch);
+   d.innerHTML=`<div class="chh trow"><button class=tog>▶</button><label><input type=checkbox class=cc> ${ch.title} <em>(${ss.reduce((m,s)=>m+ns(s),0)})</em></label></div><div class=tkids>`+ss.map(s=>`<label class=sec><input type=checkbox value="${s.id}"> ${String(s.id).replace(/^\D+/,'')} ${s.title} <small>(易${(s.easy||[]).length}／中${(s.mid||[]).length}／難${(s.hard||[]).length})</small>${window.QBM&&QBM.unpubSec&&QBM.unpubSec(s.id)?`<b style="color:#ffd84a;font-size:12px"> 🆕${QBM.unpubSec(s.id)}題未發布</b>`:''}</label>`).join('')+'</div>';g.querySelector('.tkids').appendChild(d)})});
+ c.onclick=e=>{const b=e.target.closest('.tog');if(!b)return;const n=b.closest('.tnode'),o=!n.classList.contains('open');n.classList.toggle('open',o);b.textContent=o?'▼':'▶'};
+ c.onchange=e=>{const t=e.target,n=t.closest('.tnode');if(t.classList.contains('cc')||t.classList.contains('tc'))n.querySelectorAll('.tkids input').forEach(i=>i.checked=t.checked);chapSync()};show('s-chap')}
+/* 依小節勾選狀態更新章／冊的勾選（全選／部分選），並展開有勾選的章 */
+function chapSync(open){document.querySelectorAll('#chl .tnode').forEach(n=>{const a=[...n.querySelectorAll('.sec input')],k=a.filter(x=>x.checked).length,h=n.querySelector(':scope>.trow input');if(h){h.checked=a.length>0&&k===a.length;h.indeterminate=k>0&&k<a.length}
+  if(open&&k&&!n.classList.contains('open')){n.classList.add('open');n.querySelector(':scope>.trow .tog').textContent='▼'}})}
+$('#bExp').onclick=()=>{const n=[...document.querySelectorAll('#chl .tnode')],o=n.some(x=>!x.classList.contains('open'));n.forEach(x=>{x.classList.toggle('open',o);x.querySelector(':scope>.trow .tog').textContent=o?'▼':'▶'})};
+$('#bAll').onclick=()=>{const a=[...document.querySelectorAll('#chl input')],on=a.some(i=>!i.checked);a.forEach(i=>i.checked=on);chapSync()};
 $('#bChapOk').onclick=()=>{const ids=[...document.querySelectorAll('#chl .sec input:checked')].map(i=>i.value);if(!ids.length)return toast('請至少選一個小節');if(mode==='gmarena'){mode='gm';ARH.setSecs(ids);return ARN.teacherView()}
  const ss=QUESTION_BANK.sections.filter(s=>ids.includes(s.id));POOL={easy:ss.flatMap(s=>s.easy),mid:ss.flatMap(s=>s.mid),hard:ss.flatMap(s=>s.hard||[]),used:new Set()};if(!POOL.easy.length)return toast('所選範圍沒有「易」題');goChar()};
 
@@ -591,16 +606,16 @@ function bars(c){const s=c.st,b=(l,w,t)=>`<div class=sbr><span>${l}</span><div><
 function goChar(){const g=$('#cg');g.innerHTML='';const rd=document.createElement('div');rd.className='card';rd.dataset.i=-1;rd.innerHTML='<div style="font-size:64px;line-height:120px">🎲</div>隨機選角';rd.onclick=()=>pickChar(-1);g.appendChild(rd);
  CHARS.forEach((c,i)=>{const d=document.createElement('div');d.className='card';d.dataset.i=i;d.appendChild(sprite(c.c,5));d.append(c.name);const t=document.createElement('div');t.style.cssText='font-size:12px;color:#ffd84a';t.textContent=c.st.tag+' ❤'+c.st.hp;d.appendChild(t);d.onclick=()=>pickChar(i);g.appendChild(d)});
  pickChar(selc>=0&&selc<CHARS.length?selc:0);buildBg();show('s-char')}
-function pickChar(i){selc=i;[...$('#cg').children].forEach(e=>e.classList.toggle('sel',+e.dataset.i===i));if(i<0){$('#cd').innerHTML='<b>🎲 隨機選角</b><br>按「確定出戰」時，從全部角色中隨機抽一位！';return}const c=CHARS[i];$('#cd').innerHTML=`<b>${c.name}</b> ${c.prop}　<span style="color:#ffd84a">${c.st.tag}</span>${bars(c)}👊 普攻：${c.atk}（答易題，基礎傷害15）<br>⚡ 技能A：${c.sk.n}（答中題，基礎傷害${c.sk.v}${c.sk.stun?'，30%機率暈眩對手':''}${c.sk.pierce?'，無視防禦':''}）<br>🛡 技能B：${c.df.n}（答中題，${c.df.d}）<br>🌟 大招：<b style="color:#ff8a3a">${c.ul.n}</b>（集滿${RG_MAX}格怒氣後答「難」題，${c.ul.d}）`;const pv=document.createElement('div');pv.className='cdp';pv.appendChild(sprite(c.c,7));$('#cd').prepend(pv)}
+function pickChar(i){selc=i;[...$('#cg').children].forEach(e=>e.classList.toggle('sel',+e.dataset.i===i));if(i<0){$('#cd').innerHTML='<b>🎲 隨機選角</b><br>按「確定出戰」時，從全部角色中隨機抽一位！';return}const c=CHARS[i];$('#cd').innerHTML=`<b>${c.name}</b> ${c.prop}　<span style="color:#ffd84a">${c.st.tag}</span>${bars(c)}👊 普攻：${c.atk}（答易題，基礎傷害15）<br>⚡ 技能A：${c.sk.n}（答中題，基礎傷害${c.sk.v}${c.sk.stun?'，30%機率暈眩對手':''}${c.sk.pierce?'，無視防禦':''}${c.sk.db?`，並讓對手${c.sk.db.sec}秒內承傷×${c.sk.db.dm}`:''}）<br>🛡 技能B：${c.df.n}（答中題，${c.df.d}）<br>🌟 大招：<b style="color:#ff8a3a">${c.ul.n}</b>（集滿${RG_MAX}格怒氣後答「難」題，${c.ul.d}）`;const pv=document.createElement('div');pv.className='cdp';pv.appendChild(sprite(c.c,7));$('#cd').prepend(pv)}
 $('#bCharOk').onclick=()=>{if(selc<0){selc=Math.floor(Math.random()*CHARS.length);toast('抽到：'+CHARS[selc].name)}if(mode==='solo')startSolo();else if(mode==='arena')ARN.enter();else if(mode==='host')createRoom();else joinRoom()};
 
 /* ===== 遊戲引擎（單人 / 房主） ===== */
-const mk=(n,ch,ai)=>({n,ch,hp:(CHARS[ch]||CHARS[0]).st.hp,mx:(CHARS[ch]||CHARS[0]).st.hp,at:(CHARS[ch]||CHARS[0]).st.at,dm:(CHARS[ch]||CHARS[0]).st.dm,st:'idle',ck:'',until:0,qEnd:0,qT:0,qq:null,cur:null,perm:null,aiAt:0,aiAns:0,vuln:0,sh:null,tot:0,ok:0,wr:[],ai:!!ai,rg:0,ub:null,gd:0,burn:null,cmb:0,cmbS:0,lc:0,cm:1,hid:null,qd:TURN_SEC});
-const UB=(p,k)=>!!(p.ub&&p.ub.k===k&&Date.now()<p.ub.until),AT=p=>p.at*(UB(p,'giant')?1.5:(UB(p,'haste')||UB(p,'mind'))?1.3:1),DM=p=>p.dm*(UB(p,'giant')?.6:1);
+const mk=(n,ch,ai)=>({n,ch,hp:(CHARS[ch]||CHARS[0]).st.hp,mx:(CHARS[ch]||CHARS[0]).st.hp,at:(CHARS[ch]||CHARS[0]).st.at,dm:(CHARS[ch]||CHARS[0]).st.dm,st:'idle',ck:'',until:0,qEnd:0,qT:0,qq:null,cur:null,perm:null,aiAt:0,aiAns:0,vuln:0,sh:null,tot:0,ok:0,wr:[],ai:!!ai,rg:0,ub:null,gd:0,burn:null,bf:null,db:null,cmb:0,cmbS:0,lc:0,cm:1,hid:null,qd:TURN_SEC});
+const UB=(p,k)=>!!(p.ub&&p.ub.k===k&&Date.now()<p.ub.until),TB=(p,k)=>p[k]&&Date.now()<p[k].until?p[k]:null,AT=p=>p.at*(UB(p,'giant')?1.5:(UB(p,'haste')||UB(p,'mind'))?1.3:1)*(TB(p,'bf')?p.bf.at:1),DM=p=>p.dm*(UB(p,'giant')?.6:1)*(TB(p,'bf')?p.bf.dm:1)*(TB(p,'db')?p.db.dm:1);
 const later=(f,ms)=>{const g=G;setTimeout(()=>{if(G===g)f()},ms)};
 function newGame(){G={ps:[mk(name,selc),null],ph:'wait',log:[],evl:[],evn:0,win:null,tEnd:0,bg:bgSel<0?Math.floor(Math.random()*6):bgSel}}
 const lg=t=>G.log.push(t),ev=(who,type,txt,o={})=>{G.evl.push(Object.assign({n:++G.evn,who,type,txt},o));if(G.evl.length>8)G.evl.shift()};
-function pub(){const now=Date.now();return{bg:G.bg,ph:G.ph,rem:G.ph==='play'?Math.max(0,G.tEnd-now):0,log:G.log.slice(-3),evs:G.evl,win:G.win,ps:G.ps.map(p=>({n:p.n,ch:p.ch,hp:p.hp,mx:p.mx,at:+AT(p).toFixed(2),dm:+DM(p).toFixed(2),vuln:p.vuln,sh:p.sh,ai:p.ai,st:p.st,ck:p.ck,cd:p.st==='cool'?Math.max(0,p.until-now):0,qr:p.st==='ask'?Math.max(0,p.qEnd-now):0,q:p.st==='ask'?{id:p.qq.id,k:p.cur.k,perm:p.perm,hid:p.hid,qd:p.qd,nd:UB(p,'haste')?1:0}:null,rg:p.rg,ub:p.ub&&now<p.ub.until?{k:p.ub.k,r:p.ub.until-now}:null,gd:p.gd,bn:p.burn&&now<p.burn.until?1:0,cmb:p.cmb,cr:p.st==='combo'?Math.max(0,p.until-now):0,cw:p.st==='combo'?Math.max(0,p.cmbS-now):0}))}}
+function pub(){const now=Date.now();return{bg:G.bg,ph:G.ph,rem:G.ph==='play'?Math.max(0,G.tEnd-now):0,log:G.log.slice(-3),evs:G.evl,win:G.win,ps:G.ps.map(p=>({n:p.n,ch:p.ch,hp:p.hp,mx:p.mx,at:+AT(p).toFixed(2),dm:+DM(p).toFixed(2),vuln:p.vuln,sh:p.sh,ai:p.ai,st:p.st,ck:p.ck,cd:p.st==='cool'?Math.max(0,p.until-now):0,qr:p.st==='ask'?Math.max(0,p.qEnd-now):0,q:p.st==='ask'?{id:p.qq.id,k:p.cur.k,perm:p.perm,hid:p.hid,qd:p.qd,nd:UB(p,'haste')?1:0}:null,rg:p.rg,ub:p.ub&&now<p.ub.until?{k:p.ub.k,r:p.ub.until-now}:null,gd:p.gd,bn:p.burn&&now<p.burn.until?1:0,bf:TB(p,'bf')?Math.ceil((p.bf.until-now)/1000):0,db:TB(p,'db')?Math.ceil((p.db.until-now)/1000):0,cmb:p.cmb,cr:p.st==='combo'?Math.max(0,p.until-now):0,cw:p.st==='combo'?Math.max(0,p.cmbS-now):0}))}}
 function broadcast(m){[gc,...sp].forEach(c=>c&&c.open&&c.send(m))}
 function push(){const s=pub();draw(s);broadcast({t:'st',s});gmSend()}
 function startSolo(){newGame();let o;do{o=Math.floor(Math.random()*CHARS.length)}while(o===selc&&CHARS.length>1);G.ps[1]=mk('電腦'+['（易）','（中）','（難）'][aiLv],o,true);V={me:0,on:true,key:'',ev:0};END=null;startBattle()}
@@ -632,12 +647,12 @@ function hit(i,d,nm,o,k){const t=1-i,A=G.ps[i],B=G.ps[t];let blk='';d=Math.round
  if(B.vuln&&d>0){d=Math.round(d*1.5);B.vuln=0;m+='（對手破綻×1.5）'}
  B.hp=Math.max(0,B.hp-d);if(o.stun&&d>0&&Math.random()<.3){stunP(B,4000);m+='，對手暈眩4秒！'}lg(m+` → ${d}傷害`);ev(i,'atk',nm,{dmg:d,to:t,fx:o.fx||'💥',fk:o.fk||'throw',cnt:o.cnt||1,ax:o.ax,dl:o.dl||0,blk,big:o.big?1:0,cmb:o.cmb||0});return d}
 function def(i,ch,k){const p=G.ps[i],d=ch.df;let m=`${p.n} 使出「${d.n}」`;
- if(d.k==='heal'||(d.k==='gacha'&&Math.random()<.8)){const v=Math.round((d.v||30)*k);p.hp=Math.min(p.mx,p.hp+v);m+=`，回復${v}血`;ev(i,'heal','+'+v,{fx:d.fx,fk:d.fk})}
+ if(d.k==='heal'||(d.k==='gacha'&&Math.random()<.8)){const v=Math.round((d.v||30)*k);p.hp=Math.min(p.mx,p.hp+v);m+=`，回復${v}血`;if(d.bf){p.bf={at:d.bf.at,dm:d.bf.dm,until:Date.now()+d.bf.sec*1000+1500};m+=`，${d.bf.sec}秒內攻擊與防禦大幅提升`}ev(i,'heal','+'+v,{fx:d.fx,fk:d.fk})}
  else{p.sh=d.k==='gacha'?'guard':d.k;p.shm=k;p.shr=d.rv||12;if(d.k==='dodge'||d.k==='guard')p.hp=Math.min(p.mx,p.hp+Math.round((d.hv||10)*k));m+='，進入防禦姿態';ev(i,'heal','🛡',{fx:d.fx,fk:d.fk})}lg(m)}
 function ult(i,m){const p=G.ps[i],u=CHARS[p.ch].ul,B=G.ps[1-i],now=Date.now(),D=1400;p.rg=0;lg(`🌟 ${p.n} 發動大招「${u.n}」！`);ev(i,'ult',u.n,{k:u.k});
  if(u.k==='drain'){const d=hit(i,u.v,u.n,{fk:'drain',fx:'🥤',pierce:1,dl:D,big:1},m);if(d>0){p.hp=Math.min(p.mx,p.hp+d);lg(`${p.n} 吸回 ${d} 血！`);ev(i,'heal','+'+d,{fk:'none',dl:D+1200})}}
  else if(u.k==='immune'){p.ub={k:'immune',until:now+D+u.sec*1000,rv:Math.round((u.rv||12)*m)};ev(i,'buff','金剛罩！',{fk:'immune',dl:D})}
- else if(u.k==='multi'){for(let j=0;j<u.hits;j++)hit(i,u.v,u.n,{fk:'rain',fx:'🪑',cnt:5,dl:D+j*520,big:j===u.hits-1?1:0},m)}
+ else if(u.k==='multi'){for(let j=0;j<u.hits;j++)hit(i,u.v,u.n,{fk:'rain',fx:u.fx||'🪑',cnt:5,dl:D+j*520,big:j===u.hits-1?1:0},m)}
  else if(u.k==='burn'){const d=hit(i,u.v,u.n,{fk:'blast',fx:'🔥',dl:D,big:1},m);if(d>0){B.burn={until:now+D+u.sec*1000,next:now+D+2000,v:Math.max(1,Math.round(u.dot*AT(p)*DM(B)))};lg(`${B.n} 燒起來了！`)}}
  else if(u.k==='haste'){p.ub={k:'haste',until:now+D+u.sec*1000};ev(i,'buff','極速模式！',{fk:'haste',dl:D});hit(i,u.v,u.n,{fk:'ram',fx:'🏍️',dl:D+300,big:1},m)}
  else if(u.k==='giant'){const v=p.mx-p.hp;p.hp=p.mx;p.ub={k:'giant',until:now+D+u.sec*1000};ev(i,'heal','+'+v+' 滿血！',{fk:'giant',dl:D})}
@@ -653,7 +668,7 @@ function ans(i,c){if(!G||G.ph!=='play')return;const p=G.ps[i];if(p.st!=='ask')re
  p.tot++;if(p.ai)p.aiAt=now+AIP[aiLv].e*1000;if(ok)p.ok++;else p.wr.push({k:a.k,id:q.id,c});if(mode==='host'&&!p.ai)reportQA(q.id,ok);
  const hs=UB(p,'haste');p.st='cool';p.ck=ok?'lock':'pen';p.until=now+(ok?(hs?300:900):(hs?2000:PEN_SEC*1000));p.qq=null;p.hid=null;if(ok&&a.a!=='u')p.rg=Math.min(RG_MAX,p.rg+(a.a==='n'?1:2));
  if(a.a==='n'){if(ok)hit(i,15,ch.atk,ch.nfx,m);else{lg(`${p.n} 答錯了，攻擊失敗，暫停${PEN_SEC}秒！`);ev(i,'miss','攻擊失敗')}}
- else if(a.a==='s'){ok?hit(i,ch.sk.v,ch.sk.n,ch.sk,m):bad(i)}
+ else if(a.a==='s'){if(ok){const d=hit(i,ch.sk.v,ch.sk.n,ch.sk,m);if(ch.sk.db&&d>0){const B=G.ps[1-i];B.db={dm:ch.sk.db.dm,until:now+ch.sk.db.sec*1000+1500};lg(`${B.n} 中了「${ch.sk.n}」，${ch.sk.db.sec}秒內防禦下降（承傷×${ch.sk.db.dm}）！`)}}else bad(i)}
  else if(a.a==='u'){if(ok)ult(i,m);else{p.rg=Math.floor(RG_MAX/2);lg(`${p.n} 難題答錯，大招失敗！怒氣剩一半，暫停${hs?2:PEN_SEC}秒`);ev(i,'miss','大招失敗')}}
  else ok?def(i,ch,m):bad(i);
  if(G.ps.some(x=>x.hp<=0))finish(G.ps[0].hp>0?0:G.ps[1].hp>0?1:-1);else push()}
@@ -721,7 +736,7 @@ function draw(s){V.s=s;if(!$('#s-battle').classList.contains('on'))show('s-battl
  if(s.ph!=='over')startBgm();
  const H=$('.arena').clientHeight,k=s.ps.map(p=>p.ch).join()+'|'+near+'|'+innerWidth+'x'+H;
  if(V.key!==k){V.key=k;[0,1].forEach(i=>{const f=$('#f'+i),c=CHARS[s.ps[i].ch],nr=i===near;f.className='fig '+(nr?'near':'far');f.innerHTML='';f.appendChild(sprite(c.c,nr?Math.max(5,Math.min(13,Math.floor(H/36))):Math.max(4,Math.min(9,Math.floor(H/52))),nr));const e=document.createElement('span');e.className='prop';e.textContent=c.prop;e.style.fontSize=(nr?40:32)+'px';f.appendChild(e)});layout()}
- [0,1].forEach(i=>{const p=s.ps[i],h=$('#h'+i);h.className='hud '+(i===near?'hnear':'hfar');const hr=p.hp/p.mx;h.innerHTML=`<div class=hn><b>${CHARS[p.ch].name}</b><span class=sti>${stt(p)}${p.vuln?'💔':''}${p.sh?'🛡':''}${p.gd?'👺×'+p.gd:''}${p.bn?'🔥':''}${p.ub?UBI[p.ub.k]+Math.ceil(p.ub.r/1000)+'s':''}</span></div><div class="hp${hr>.2?'':' low'}"><i style="width:${hr*100}%"></i></div><div class=hl>${p.hp} / ${p.mx}</div>`;
+ [0,1].forEach(i=>{const p=s.ps[i],h=$('#h'+i);h.className='hud '+(i===near?'hnear':'hfar');const hr=p.hp/p.mx;h.innerHTML=`<div class=hn><b>${CHARS[p.ch].name}</b><span class=sti>${stt(p)}${p.vuln?'💔':''}${p.sh?'🛡':''}${p.gd?'👺×'+p.gd:''}${p.bn?'🔥':''}${p.bf?'💪'+p.bf+'s':''}${p.db?'💘破防'+p.db+'s':''}${p.ub?UBI[p.ub.k]+Math.ceil(p.ub.r/1000)+'s':''}</span></div><div class="hp${hr>.2?'':' low'}"><i style="width:${hr*100}%"></i></div><div class=hl>${p.hp} / ${p.mx}</div>`;
   const tc=$('#tc'+i);tc.className='tchip '+(i===near?'tl':'tr');tc.innerHTML=`<b>${esc(p.n)}${me===i?'（你）':''}</b><small>${CHARS[p.ch].st.tag}　⚔${Math.round(p.at*100)}%　承傷${Math.round(p.dm*100)}%</small><div class="rg${(p.rg||0)>=RG_MAX?' full':''}"><em>怒氣</em>${[...Array(RG_MAX)].map((_,j)=>`<i class="${j<(p.rg||0)?'on':''}"></i>`).join('')}</div>`;shd(i,p);stfx(i,p)});
  const cp=s.ps.findIndex(p=>p.st==='combo'),AR=$('.arena');AR.classList.toggle('cmbfx',cp>=0);let cc=$('#cmbc');if(cp>=0&&s.ph==='play'){if(!cc){cc=document.createElement('div');cc.id='cmbc';AR.appendChild(cc)}const p=s.ps[cp];cc.innerHTML=p.cw>0?'<small>48小時爆肝</small>準備…':`<small>48小時爆肝</small>COMBO <b>×${p.cmb}</b>`}else if(cc)cc.remove();
  s.evs.filter(e=>e.n>V.ev).forEach(e=>{V.ev=e.n;anim(e)});
@@ -747,9 +762,20 @@ function fly(t,a,b,sz,dl,du,arc,rot){const p=em(t,a.x,a.y,sz);p.style.opacity=0;
 function shd(i,p){const f=$('#f'+i);let d=f.querySelector('.shd');if(!d){d=document.createElement('div');d.className='shd';f.appendChild(d)}const c=CHARS[p.ch].df,k=p.sh&&c.sh!=='none'?p.ch+p.sh:'';if(d.dataset.k===k)return;d.dataset.k=k;d.innerHTML='';if(!k)return;const E=c.shfx||c.fx,mk=(t,st)=>{const e=document.createElement('span');e.textContent=t;e.style.cssText=st;d.appendChild(e)};
  if(c.sh==='umb')mk(E,`font-size:120px;top:5%;${V.near===i?'left':'right'}:calc(100% - 18px)`);else if(c.sh==='front')[0,1].forEach(j=>mk(E,`bottom:${j*8}px;${V.near===i?'left':'right'}:calc(100% + ${j*40-10}px)`));
  else{const n=c.cnt||4;for(let j=0;j<n;j++){const a=j/n*6.283;mk(E,`left:calc(${50+52*Math.cos(a)}% - 23px);top:calc(${50+48*Math.sin(a)}% - 23px);animation-delay:${j*.06}s`)}}}
+/* v4.8 霹靂阿北：姿勢切換（c.poses）、雞蛋破裂、愛心光波 */
+function pose(i,nm,ms){const f=$('#f'+i),cv=f&&f.querySelector('canvas');if(!cv||!V.s)return;const ch=CHARS[V.s.ps[i].ch];if(!ch.c.poses||!ch.c.poses[nm])return;const P=ch.poseC=ch.poseC||{},pc=P[nm]=P[nm]||Object.assign({},ch.c,{px:ch.c.poses[nm]});
+ const pv=sprite(pc,parseFloat(cv.style.width)/20,f.classList.contains('near'));pv.classList.add('posecv');pv.style.position='absolute';pv.style.left=cv.offsetLeft+'px';pv.style.top=cv.offsetTop+'px';cv.style.visibility='hidden';f.querySelectorAll('.posecv').forEach(x=>x.remove());f.appendChild(pv);
+ clearTimeout(f._pt);f._pt=setTimeout(()=>{pv.remove();cv.style.visibility=''},ms)}
+const EGGC={px:["......E.E...........",".....EEeEE.E........","....EEe..eEEE.......","...EEe.....eEE......","...Ee.WWWW..eE......","..EE.WWWWWW.........","...WWWWYYWWWW.......","..WWWWYYYYWWWW......","..WWWWYYyYWWWW......","...WWWWYYWWWWW......","..WWWWWWWWWWW.......","...WWWW.WWWW........","....WW...WW.........","...................."],pal:{E:'#e3a56a',e:'#a8673a',W:'#ffffff',Y:'#ffc21a',y:'#e08a00'}};
+function eggSplat(x,y){const c=sprite(EGGC,6,true);c.style.position='absolute';c.style.left=(x-45)+'px';c.style.top=(y-40)+'px';c.style.zIndex=7;c.style.pointerEvents='none';$('.arena').appendChild(c);sfx('jab');
+ c.animate([{transform:'scale(.2) rotate(-20deg)',opacity:1},{transform:'scale(1.15)',opacity:1,offset:.15},{transform:'scale(1)',opacity:1,offset:.75},{transform:'scale(1) translateY(14px)',opacity:0}],{duration:1300,fill:'forwards'}).onfinish=()=>c.remove()}
+function beam(A,B,col){const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI,b=document.createElement('div');b.style.cssText=`position:absolute;left:${A.x}px;top:${A.y-12}px;width:${L}px;height:24px;transform-origin:0 50%;transform:rotate(${ang}deg) scaleX(0);background:linear-gradient(#fff 0 25%,${col} 25% 75%,#fff 75%);border:3px solid #1b1530;border-left:none;border-right:none;z-index:6;pointer-events:none;opacity:.9`;$('.arena').appendChild(b);
+ b.animate([{transform:`rotate(${ang}deg) scaleX(0)`},{transform:`rotate(${ang}deg) scaleX(1)`,offset:.3},{transform:`rotate(${ang}deg) scaleX(1) scaleY(1.4)`,offset:.7},{transform:`rotate(${ang}deg) scaleX(1) scaleY(0)`}],{duration:700,fill:'forwards'}).onfinish=()=>b.remove()}
 async function anim(e){if(e.dl)await wait(e.dl);if(!V.s)return;if(e.type==='ult'){cutin(e);return}const A=pos(e.who),B=pos(e.to!=null?e.to:1-e.who),f=$('#f'+e.who),k=e.fk||'throw',n=e.cnt||1,rn=(a,b)=>a+Math.random()*(b-a);
  if(e.type==='atk'){sfx('atk');let h=550;
   if(k==='throw'){const g=n>6?90:130;for(let j=0;j<n;j++)fly(e.fx,{x:A.x,y:A.y-30},{x:B.x+rn(-25,25),y:B.y+rn(-40,10)},n>4?40:52,j*g,500,rn(40,90),720);h=500+(n-1)*g}
+  else if(k==='egg'){const g=150;for(let j=0;j<n;j++){const tx=B.x+rn(-30,30),ty=B.y+rn(-50,10);fly('🥚',{x:A.x,y:A.y-30},{x:tx,y:ty},44,j*g,460,rn(60,110),540);setTimeout(()=>{if(V.s)eggSplat(tx,ty)},j*g+460)}h=460+(n-1)*g}
+  else if(k==='love'){pose(e.who,'love',1700);await wait(550);if(!V.s)return;sfx('heal');beam(A,B,'#ff6fae');for(let j=0;j<9;j++)fly(['💗','💖','❤️'][j%3],{x:A.x,y:A.y-10},{x:B.x+rn(-30,30),y:B.y+rn(-40,20)},j%3?38:48,j*70,520,rn(-30,30),0);setTimeout(()=>flash('#ff7ab8'),520);h=1150}
   else if(k==='ram')fly(e.fx,{x:A.x,y:A.y+40},{x:B.x,y:B.y+40},76,0,550,0,0);
   else if(k==='drop'){const p=em(e.fx,B.x,0,130);p.animate([{transform:'none'},{transform:`translateY(${B.y-B.h/2+60}px)`}],{duration:600,easing:'ease-in',fill:'forwards'}).onfinish=()=>{p.textContent=e.ax||'💥';p.animate([{opacity:1},{opacity:0}],{duration:600}).onfinish=()=>p.remove()};h=600}
   else if(k==='rain'){for(let j=0;j<n;j++){const p=em(e.fx,B.x+rn(-70,70),0,46);p.style.opacity=0;p.animate([{transform:'none',opacity:1},{transform:`translateY(${B.y+rn(-30,40)}px)`,opacity:1}],{duration:450,delay:j*130,easing:'ease-in',fill:'forwards'}).onfinish=()=>p.remove()}h=450+(n-1)*130}
@@ -766,7 +792,10 @@ async function anim(e){if(e.dl)await wait(e.dl);if(!V.s)return;if(e.type==='ult'
    c.animate([{transform:'none',opacity:1},{transform:T1,opacity:1,offset:.4},{transform:T1,opacity:1,offset:.55},{transform:T1,opacity:0}],{duration:1500,fill:'forwards'}).onfinish=()=>c.remove();h=600}
   await wait(h);if(!V.s)return;if(k==='paint'&&e.dmg)splashFx(B);if(k!=='jab')sfx(e.dmg?'hit':'block');const T=$('#f'+e.to);T.classList.remove('sh','hitf');void T.offsetWidth;T.classList.add('sh');if(e.dmg)T.classList.add('hitf');setTimeout(()=>T.classList.remove('sh','hitf'),400);burst(B.x,B.y,e.dmg?'#ffd84a':'#9fe8ff');if(!e.dmg)hexS(e.to);if(e.dmg>=30||e.big)quake();flt(e.to,e.dmg?'-'+e.dmg:(e.blk==='immune'?'金剛罩!':e.blk==='guard'?'護衛擋下!':'MISS'),e.dmg?'#ff5a5a':'#ccc',e.dmg>=30||e.big)}
  else if(e.type==='heal'){sfx('heal');
-  if(k==='sip'){const p=em(e.fx,A.x+(B.x>A.x?40:-40),A.y+30,56),u='translateY(-50px) rotate(-20deg)';p.animate([{transform:'none'},{transform:u},{transform:'none'},{transform:u},{transform:'none'}],{duration:1200}).onfinish=()=>p.remove()}
+  if(k==='sulk'){pose(e.who,'sulk',2000);const bb=document.createElement('div');bb.className='sulkb';bb.textContent='哼！人家不跟你好了';bb.style.cssText=`left:${A.x}px;top:${A.y-A.h/2-30}px`;$('.arena').appendChild(bb);bb.animate([{transform:'translate(-50%,0) scale(.3)',opacity:0},{transform:'translate(-50%,-10px) scale(1)',opacity:1,offset:.15},{transform:'translate(-50%,-14px) scale(1)',opacity:1,offset:.85},{transform:'translate(-50%,-30px) scale(1)',opacity:0}],{duration:2000}).onfinish=()=>bb.remove();
+   const z=em('💢',A.x+(B.x>A.x?-50:50),A.y-A.h/2+10,48);z.animate([{transform:'scale(.3)'},{transform:'scale(1.3)'},{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)',opacity:0}],{duration:1600}).onfinish=()=>z.remove();
+   for(let j=0;j<8;j++){const a=j/8*6.283,p=em(j%2?'💪':'✨',A.x,A.y,30);p.animate([{transform:'scale(.2)',opacity:0},{transform:`translate(${Math.cos(a)*85}px,${Math.sin(a)*75}px) scale(1)`,opacity:1,offset:.5},{transform:`translate(${Math.cos(a)*95}px,${Math.sin(a)*85-30}px) scale(.6)`,opacity:0}],{duration:1400,delay:400+j*50}).onfinish=()=>p.remove()}}
+  else if(k==='sip'){const p=em(e.fx,A.x+(B.x>A.x?40:-40),A.y+30,56),u='translateY(-50px) rotate(-20deg)';p.animate([{transform:'none'},{transform:u},{transform:'none'},{transform:u},{transform:'none'}],{duration:1200}).onfinish=()=>p.remove()}
   else if(k==='box'){const p=em('🎁',A.x,A.y-A.h/2,80);p.animate([{transform:'rotate(0)'},{transform:'rotate(-18deg)'},{transform:'rotate(18deg)'},{transform:'rotate(-18deg)'},{transform:'rotate(18deg) scale(1.3)'},{transform:'scale(.2)',opacity:0}],{duration:1100}).onfinish=()=>{p.textContent='✨';p.animate([{transform:'scale(.5)',opacity:1},{transform:'scale(2)',opacity:0}],{duration:600}).onfinish=()=>p.remove()}}
   else if(k==='cave'){const sg=B.x>A.x?1:-1,sc=Math.max(4,Math.floor(A.h*.55/14)),cx=A.x+sg*Math.max(110,A.h*.55),cv=caveCv(sc),dx=cx-A.x;cv.style.cssText+=`;position:absolute;left:${cx-10*sc}px;top:${A.y+A.h/2-14*sc}px;z-index:5;transform-origin:50% 100%;pointer-events:none`;$('.arena').appendChild(cv);
    cv.animate([{transform:'scale(0)'},{transform:'scale(1)',offset:.06},{transform:'scale(1)',offset:.94},{transform:'scale(0)'}],{duration:5500}).onfinish=()=>cv.remove();
@@ -1104,7 +1133,7 @@ addEventListener('keydown',e=>{if(!ARN.on||ARN.role!=='s'||!document.getElementB
 addEventListener('keyup',e=>{const k={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'}[e.code];if(k)ARN.keys[k]=0});
 
 /* 老師端：選擇混戰複習單元（沿用選範圍畫面） */
-function gmArenaSecs(){ARN.stop();mode='gmarena';goChap();const cur=ARH.secs||[];document.querySelectorAll('#chl .sec input').forEach(x=>x.checked=cur.includes(x.value))}
+function gmArenaSecs(){ARN.stop();mode='gmarena';goChap();const cur=ARH.secs||[];document.querySelectorAll('#chl .sec input').forEach(x=>x.checked=cur.includes(x.value));chapSync(1)}
 </script><script>
 /* =====================================================================
    v4.6 題庫管理（老師端）：匯入 Word(.docx)／PDF 題本、建立章節、匯出題庫檔
@@ -1242,7 +1271,7 @@ async function docx(file){const z=await unzip(await file.arrayBuffer()),td=new T
    else if(n==='AlternateContent'){const k=[...c.children].find(x=>x.localName==='Choice')||[...c.children].find(x=>x.localName==='Fallback');if(k)h+=await inl(k)}else h+=await inl(c)}return h}
  const blocks=[],body=doc.getElementsByTagNameNS(WNS,'body')[0];
  for(const el of body.children){if(el.localName==='p'){const ppr=[...el.children].find(x=>x.localName==='pPr'),num=!!(ppr&&[...ppr.children].some(x=>x.localName==='numPr'));const html=(await inl(el)).replace(/(<br>)+$/,'');blocks.push({html,text:txt(html),num})}
-  else if(el.localName==='tbl'){let h='<table class="qtb">';for(const tr of el.getElementsByTagNameNS(WNS,'tr')){h+='<tr>';for(const tc of [...tr.children].filter(x=>x.localName==='tc')){const ps=[];for(const p of tc.getElementsByTagNameNS(WNS,'p'))ps.push(await inl(p));h+='<td>'+ps.join('<br>')+'</td>'}h+='</tr>'}h+='</table>';blocks.push({html:h,text:txt(h),tbl:1})}}
+  else if(el.localName==='tbl'){let h='<table class="qtb">';const rows=[];for(const tr of el.getElementsByTagNameNS(WNS,'tr')){h+='<tr>';const row=[];for(const tc of [...tr.children].filter(x=>x.localName==='tc')){const ps=[];for(const p of tc.getElementsByTagNameNS(WNS,'p'))ps.push(await inl(p));row.push(ps.join('<br>'));h+='<td>'+ps.join('<br>')+'</td>'}rows.push(row);h+='</tr>'}h+='</table>';blocks.push({html:h,text:txt(h),tbl:1,rows})}}
  return{blocks,miss}}
 const txt=h=>{const d=document.createElement('div');d.innerHTML=h.replace(/<img[^>]*>/g,'□');return d.textContent};
 return{unzip,docx,wmf,emf,toImg,crop,encode,txt,escH,SYM}})();
@@ -1268,7 +1297,11 @@ function parse(blocks){const groups=[];let cur=null;
   else if(pre)ans=pre<'E'?'ABCD'.indexOf(pre):FW.indexOf(pre);
   const body=(ai>=0?bs.slice(0,ai):bs.filter(b=>!isExp(b.text))),after=ai>=0?bs.slice(ai+1):[];
   if(ai>=0){const rest=bs[ai].html.replace(/^.*?(答案|答)\s*[】\]〕]?\s*[：:]?\s*[（(]?\s*[ＡＢＣＤA-D]\s*[)）]?/,'');if(clean(rest).length>2&&!isExp(txtS(rest)))after.unshift({html:rest,text:txtS(rest)})}
-  let content=jn(body);content=content.replace(/^\s*(\d{1,3}\s*[.．、]\s*)?[（(]\s*[ＡＢＣＤA-D]?\s*[)）]\s*(\d{1,3}\s*[.．、])?/,'').replace(/^\s*\d{1,3}\s*[.．、]\s*/,'');
+  /* v4.8 選項做成表格：首欄 (Ａ)～(Ｄ)、上一列為欄名 → 選項改成「欄名：內容」 */
+  const T=tblOpts(body);
+  let content=jn(T?body.filter(x=>x!==T.b):body);content=content.replace(/^\s*(\d{1,3}\s*[.．、]\s*)?[（(]\s*[ＡＢＣＤA-D]?\s*[)）]\s*(\d{1,3}\s*[.．、])?/,'').replace(/^\s*\d{1,3}\s*[.．、]\s*/,'');
+  if(T){const q=clean(content);if(ans<0||ans>=T.opts.length){bad.push({n,why:ai<0?'找不到「答案：」':'答案格式無法辨識',t:bs[0].text.slice(0,40)});return}
+   let exp=jn(after);exp=clean(exp.replace(/^(<[^>]+>)*\s*[【\[〔]?\s*(解析|詳解|解答說明|說明)\s*[】\]〕]?\s*[：:]?/,'$1'));qs.push({question:q,options:T.opts,answer:ans,explanation:exp,n,src:bs[0].src});return}
   const am=[...content.matchAll(reOpt(0))];if(!am.length){bad.push({n,why:'找不到選項 (Ａ)',t:bs[0].text.slice(0,40)});return}
   const pos=[am[am.length-1].index];for(let i=1;i<4;i++){const r=reOpt(i);r.lastIndex=pos[i-1]+1;const m=r.exec(content);if(!m){if(i<3){pos.length=0}break}pos.push(m.index)}
   if(pos.length<3){bad.push({n,why:'選項不足 3 個',t:bs[0].text.slice(0,40)});return}
@@ -1279,6 +1312,8 @@ function parse(blocks){const groups=[];let cur=null;
   qs.push({question:q,options:opts,answer:ans,explanation:exp,n,src:bs[0].src})});
  return{qs,bad,groups:groups.length}}
 const txtS=h=>QBM.txt(h);
+function tblOpts(body){for(const b of body){if(!b.rows)continue;const R=b.rows,oi=[];R.forEach((r,i)=>{if(/^\s*[（(]\s*[ＡＢＣＤA-D]\s*[)）]\s*$/.test(QBM.txt(r[0]||'')))oi.push(i)});if(oi.length<3)continue;
+ const hd=oi[0]>0?R[oi[0]-1]:null,opts=oi.map(i=>R[i].slice(1).map((c,j)=>{const h=hd&&hd[j+1]?QBM.txt(hd[j+1]).trim():'';return (h?h+'：':'')+clean(c)}).join('　'));return{b,opts}}return null}
 const jn=bs=>bs.map((b,i)=>(i&&!b.src?'<br>':'')+b.html).join('');/* PDF 的折行直接接起來 */
 /* 檔名辨識：章-節、易／中／難 */
 function fname(name,headText){const pick=s=>{if(!s)return{};s=s.replace(/\.(docx|pdf)$/i,'');const m=s.match(/(\d{1,2})\s*[-－_‐–—]\s*(\d{1,2})/);
@@ -1350,7 +1385,7 @@ QBM.unpubSec=id=>{const s=B()&&B().sections.find(x=>x.id===id);return s?LK.reduc
 QBM.isNewCh=id=>!BASECH.has(String(id));
 async function persist(){await QBM.save(CU);QBM.merge(B(),CU);indexQI()}
 /* ---- 新增章節／小節／題目 ---- */
-const PFX={'二上':'','二下':'下','三上':'三上','三下':'三下'},termOpts=sel=>QBM.TERMS.map(t=>`<option${t===sel?' selected':''}>${t}</option>`).join('');
+const PFX={'二上':'','二下':'下','三上':'三上','三下':'三下'},termOpts=sel=>QBM.TERMS.map(t=>`<option value="${t}"${t===sel?' selected':''}>${BKN(t)}</option>`).join('');
 function ensureCh(id,title,term){id=String(id).trim();if(!B().chapters.some(c=>String(c.id)===id)){CU.chapters.push({id,title:title||('第'+id.replace(/^\D+/,'')+'章'),term:term||QBM.termOf({id})});return true}return false}
 function cuSec(id,ch,title){let s=CU.sections.find(x=>x.id===id);if(!s){const b=B().sections.find(x=>x.id===id);s={id,chapter:String(ch),title:(b&&b.title)||title||id,easy:[],mid:[],hard:[]};CU.sections.push(s)}return s}
 function nextNo(secId,l){let m=0;const s=B().sections.find(x=>x.id===secId);[s,CU.sections.find(x=>x.id===secId)].forEach(S=>S&&(S[l]||[]).forEach(q=>{const n=+String(q.id).split('-').pop();if(n>m)m=n}));return m+1}
@@ -1364,8 +1399,9 @@ function sum(){const u=unp().length,t=allQ().length;$q('#qmSum').innerHTML=`題�
  document.querySelectorAll('#s-qbm .qmt').forEach(b=>b.classList.toggle('y',+b.dataset.t===tab))}
 function open(t){if(!B())return toast('找不到題庫');tab=t||tab;show('s-qbm');sum();[null,rImport,rList,rManual,rPub][tab]()}
 QBM.open=open;
+const BKN=t=>(({'二上':'第三冊','二下':'第四冊','三上':'第五冊','三下':'第六冊'})[t]||t)+'（'+t+'）';
 const termList=()=>[...new Set(B().chapters.map(QBM.termOf))].sort(QBM.termSort);
-function chOpts(sel){return termList().map(t=>`<optgroup label="${t}">`+B().chapters.filter(c=>QBM.termOf(c)===t).map(c=>`<option value="${esc(c.id)}"${String(c.id)===String(sel)?' selected':''}>${t} ${esc(c.title)}${QBM.isNewCh(c.id)?'（新）':''}</option>`).join('')+'</optgroup>').join('')+`<option value="__new"${sel==='__new'?' selected':''}>➕ 建立新章節…</option>`}
+function chOpts(sel){return termList().map(t=>`<optgroup label="${BKN(t)}">`+B().chapters.filter(c=>QBM.termOf(c)===t).map(c=>`<option value="${esc(c.id)}"${String(c.id)===String(sel)?' selected':''}>${t} ${esc(c.title)}${QBM.isNewCh(c.id)?'（新）':''}</option>`).join('')+'</optgroup>').join('')+`<option value="__new"${sel==='__new'?' selected':''}>➕ 建立新章節…</option>`}
 function qHTML(q,k){return `<div class=qmq><div class=qmqq>${k!=null?`<b>${k}.</b> `:''}${q.question}</div>`+q.options.map((o,i)=>`<div class="qmo${i===q.answer?' ok':''}">(${FW[i]}) ${o}</div>`).join('')+(q.explanation?`<div class=qmx>💡 ${q.explanation}</div>`:'')+'</div>'}
 /* ---- 匯入 ---- */
 function guessCh(f){const n=f.det.ch,tm=QBM.termOfName(f.name);if(!n)return B().chapters.length?String(B().chapters[B().chapters.length-1].id):'__new';
@@ -1410,7 +1446,7 @@ async function commit(f,quiet){const T=target(f);if(!T.ch)return toast('請輸�
 /* ---- 章節與題目 ---- */
 function rList(){const cus=new Set(unp().map(([,,q])=>q.id));
  body().innerHTML=`<div class=qmrow><b>➕ 新增章節</b><select id=qmNtm>${termOpts('二下')}</select><input id=qmNid placeholder="代號，例：下2" size=8><input id=qmNti placeholder="章名，例：第2章 氧化與還原" size=22><button class="btn g" id=qmNch>建立</button></div><div class=qmdim>章節代號會出現在題號前面（例：下1-2-easy-01）。建好後可在下方新增小節，或直接用「📥 匯入題本」。</div>`+
- termList().map(t=>`<h3 class=qmterm>📘 ${t}</h3>`+B().chapters.filter(c=>QBM.termOf(c)===t).map(c=>{const ss=B().sections.filter(s=>String(s.chapter)===String(c.id));return `<div class="box qmch"><div class=qmfh><b>${esc(c.title)}</b><span class=qmdim>${QBM.termOf(c)}・代號 ${esc(c.id)}</span>${QBM.isNewCh(c.id)?'<span class=qmnew>🆕 新章節</span>':''}<button class="btn qmren" data-c="${esc(c.id)}">✏ 改名</button>${QBM.isNewCh(c.id)&&!ss.length?`<button class="btn r qmdch" data-c="${esc(c.id)}">🗑</button>`:''}</div>`+
+ termList().map(t=>`<h3 class=qmterm>📘 ${BKN(t)}</h3>`+B().chapters.filter(c=>QBM.termOf(c)===t).map(c=>{const ss=B().sections.filter(s=>String(s.chapter)===String(c.id));return `<div class="box qmch"><div class=qmfh><b>${esc(c.title)}</b><span class=qmdim>${QBM.termOf(c)}・代號 ${esc(c.id)}</span>${QBM.isNewCh(c.id)?'<span class=qmnew>🆕 新章節</span>':''}<button class="btn qmren" data-c="${esc(c.id)}">✏ 改名</button>${QBM.isNewCh(c.id)&&!ss.length?`<button class="btn r qmdch" data-c="${esc(c.id)}">🗑</button>`:''}</div>`+
   ss.map(s=>{const nq=LK.flatMap(l=>(s[l]||[]).filter(q=>cus.has(q.id)).map(q=>[l,q]));return `<details class=qmsec><summary>${esc(s.id)} ${esc(s.title)} <small>(易${(s.easy||[]).length}／中${(s.mid||[]).length}／難${(s.hard||[]).length})</small>${nq.length?` <span class=qmnew>🆕 ${nq.length} 題未發布</span>`:''} <button class="btn qmren" data-s="${esc(s.id)}">✏</button></summary>`+
    (nq.length?nq.map(([l,q])=>`<div class=qmpv><div class=qmfh><span class=qmdim>${q.id}（${LV[l]}）</span><button class="btn r qmdel" data-q="${esc(q.id)}">🗑 刪除</button></div>${qHTML(q)}</div>`).join(''):'<div class=qmdim>這一節沒有新增（未發布）的題目。已發布的題目請直接修改題本後重新匯入。</div>')+'</details>'}).join('')+
   `<div class=qmrow><input class=qmSn type=number min=1 max=20 placeholder="節" style="width:50px"><input class=qmSt placeholder="節名，例：反應速率" size=20><button class="btn qmaddS" data-c="${esc(c.id)}">➕ 新增小節</button></div></div>`}).join('')).join('');
@@ -1424,7 +1460,7 @@ function rList(){const cus=new Set(unp().map(([,,q])=>q.id));
    cuSec(id,c,ti||id);await persist();toast('已新增小節 '+id);open(2)}}}
 /* ---- 手動新增 ---- */
 let MI='';
-function rManual(){const ss=B().sections;body().innerHTML=`<div class=qmrow><label>小節 <select id=qmMs>${termList().map(t=>`<optgroup label="${t}">`+ss.filter(s=>{const c=B().chapters.find(x=>String(x.id)===String(s.chapter));return c&&QBM.termOf(c)===t}).map(s=>`<option value="${esc(s.id)}">${t} ${esc(s.id.replace(/^\D+/,''))} ${esc(s.title)}</option>`).join('')+'</optgroup>').join('')}</select></label><label>難度 <select id=qmMl>${LK.map(l=>`<option value=${l}>${LV[l]}</option>`).join('')}</select></label></div>
+function rManual(){const ss=B().sections;body().innerHTML=`<div class=qmrow><label>小節 <select id=qmMs>${termList().map(t=>`<optgroup label="${BKN(t)}">`+ss.filter(s=>{const c=B().chapters.find(x=>String(x.id)===String(s.chapter));return c&&QBM.termOf(c)===t}).map(s=>`<option value="${esc(s.id)}">${t} ${esc(s.id.replace(/^\D+/,''))} ${esc(s.title)}</option>`).join('')+'</optgroup>').join('')}</select></label><label>難度 <select id=qmMl>${LK.map(l=>`<option value=${l}>${LV[l]}</option>`).join('')}</select></label></div>
  <textarea id=qmMq rows=3 placeholder="題目（可換行）"></textarea><div class=qmrow><label class="btn">🖼 加附圖<input type=file id=qmMimg accept="image/*,.wmf,.emf" hidden></label><span id=qmMiv class=qmdim></span></div>
  ${[0,1,2,3].map(i=>`<div class=qmrow><label><input type=radio name=qmMa value=${i}${i?'':' checked'}> (${FW[i]})</label><input class=qmMo placeholder="選項${FW[i]}${i===3?'（可空白＝三選一）':''}" style="flex:1"></div>`).join('')}
  <textarea id=qmMx rows=2 placeholder="解析（可空白）"></textarea><div class=qmdim>圓點選的是正確答案。</div><div class=row><button class="btn g" id=qmMgo>✅ 加入題庫</button></div>`;
